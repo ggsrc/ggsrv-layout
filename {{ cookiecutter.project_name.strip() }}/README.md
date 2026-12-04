@@ -59,6 +59,13 @@ make repos        # Generate from *.sql files → internal/repos/*/*.go
 make mock         # Generate mocks for testing
 ```
 
+Commit the generated code (`api/go`, `internal/repos`). The Docker image
+builds from what is committed, and CI regenerates `api/go` and fails if the
+committed copy is stale. `make fmt-sql` keeps sqlc's `@param` names intact
+(`.sql-formatter.json` declares them), so `make repos` still works after it;
+run `make repos` again after formatting, since the SQL text is embedded in
+the generated code.
+
 ### Running Locally
 ```bash
 make docker-up    # Start PostgreSQL + Redis
@@ -100,7 +107,7 @@ make docker-down
 
 ```bash
 # Step 1: Define in proto
-vim api/proto/{{ cookiecutter.project_name.strip() }}/v1/*.proto
+vim api/proto/{{ cookiecutter.project_name.strip().replace('-', '_') }}/v1/*.proto
 
 # Step 2: Generate code
 make proto

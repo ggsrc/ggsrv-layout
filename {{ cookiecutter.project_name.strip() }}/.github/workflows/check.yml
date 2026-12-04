@@ -44,6 +44,21 @@ jobs:
       - name: Download dependencies
         run: go mod download
 
+      # The generated API package may not be committed yet (a fresh project
+      # has none), so generate it, then fail if committed code is stale.
+      - name: Install protoc and Go plugins
+        run: bash scripts/install-buf-deps.sh
+
+      - name: Generate API code
+        run: make proto
+
+      - name: Check committed generated code is current
+        run: |
+          if ! git diff --exit-code --stat -- api/go; then
+            echo "::error::api/go is out of date: run 'make proto' and commit the result"
+            exit 1
+          fi
+
       - name: Build
         run: make build
 
