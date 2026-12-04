@@ -19,12 +19,12 @@ import (
 )
 
 const addUser = `-- name: AddUser :one
-INSERT INTO public.users (
-    name,
-    age,
-    created_at,
-    updated_at
-) VALUES ($1, $2, $3, $4) RETURNING id, name, age, created_at, updated_at
+INSERT INTO
+  public.users (name, age, created_at, updated_at)
+VALUES
+  ($1, $2, $3, $4)
+RETURNING
+  id, name, age, created_at, updated_at
 `
 
 type AddUserParams struct {
@@ -88,7 +88,11 @@ func _AddUser(ctx context.Context, q CacheWGConn, arg AddUserParams) (*User, err
 }
 
 const deleteUserById = `-- name: DeleteUserById :one
-DELETE FROM public.users WHERE id = $1 RETURNING id, name, age, created_at, updated_at
+DELETE FROM public.users
+WHERE
+  id = $1
+RETURNING
+  id, name, age, created_at, updated_at
 `
 
 // -- invalidate: [GetUserById, GetAllUsers]
@@ -153,7 +157,12 @@ func _DeleteUserById(ctx context.Context, q CacheWGConn, id int64, getUserById *
 }
 
 const getAllUsers = `-- name: GetAllUsers :many
-SELECT id, name, age, created_at, updated_at FROM public.users ORDER BY id ASC
+SELECT
+  id, name, age, created_at, updated_at
+FROM
+  public.users
+ORDER BY
+  id ASC
 `
 
 // -- cache: 30s
@@ -210,7 +219,12 @@ func _GetAllUsers(ctx context.Context, q CacheQuerierConn) ([]User, error) {
 }
 
 const getUserById = `-- name: GetUserById :one
-SELECT id, name, age, created_at, updated_at FROM public.users WHERE id = $1
+SELECT
+  id, name, age, created_at, updated_at
+FROM
+  public.users
+WHERE
+  id = $1
 `
 
 // -- cache: 300s
@@ -258,11 +272,15 @@ func _GetUserById(ctx context.Context, q CacheQuerierConn, id int64) (*User, err
 }
 
 const updateUserById = `-- name: UpdateUserById :one
-UPDATE public.users SET
-    name = $1,
-    age = $2,
-    updated_at = $3
-WHERE id = $4 RETURNING id, name, age, created_at, updated_at
+UPDATE public.users
+SET
+  name = $1,
+  age = $2,
+  updated_at = $3
+WHERE
+  id = $4
+RETURNING
+  id, name, age, created_at, updated_at
 `
 
 type UpdateUserByIdParams struct {
