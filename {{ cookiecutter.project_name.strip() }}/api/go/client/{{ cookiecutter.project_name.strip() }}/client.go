@@ -6,7 +6,7 @@ import (
 	"google.golang.org/grpc"
 
 	"{{ cookiecutter.go_module_path.strip('/') }}/api/go/client/conn"
-	pb "{{ cookiecutter.go_module_path.strip('/') }}/api/go/{{ cookiecutter.project_name.strip() }}/v1"
+	pb "{{ cookiecutter.go_module_path.strip('/') }}/api/go/{{ cookiecutter.project_name.strip().replace('-', '_') }}/v1"
 )
 
 // Client defines a wrapper for grpc client

@@ -13,7 +13,7 @@ import (
 	"github.com/stumble/wpgx"
 	"google.golang.org/grpc/reflection"
 
-	pb "{{ cookiecutter.go_module_path.strip('/') }}/api/go/{{ cookiecutter.project_name.strip() }}/v1"
+	pb "{{ cookiecutter.go_module_path.strip('/') }}/api/go/{{ cookiecutter.project_name.strip().replace('-', '_') }}/v1"
 	"{{ cookiecutter.go_module_path.strip('/') }}/internal/config"
 	"{{ cookiecutter.go_module_path.strip('/') }}/internal/svc"
 )

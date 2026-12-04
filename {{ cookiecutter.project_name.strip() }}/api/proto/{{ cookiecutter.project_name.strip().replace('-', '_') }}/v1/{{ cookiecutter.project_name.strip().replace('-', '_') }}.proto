@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+package {{ cookiecutter.project_name.strip().replace("-", "_") }}.v1;
+
+import "google/protobuf/empty.proto";
+
+option go_package = "{{ cookiecutter.go_module_path.strip('/') }}/api/go/{{ cookiecutter.project_name.strip().replace('-', '_') }}/v1;{{ cookiecutter.project_name.strip().replace("-", "_") }}";
+
+// User is the example resource this service manages.
+message User {
+  // Server-assigned identifier.
+  int64 id = 1;
+  // Display name.
+  string name = 2;
+  // Age in years.
+  int32 age = 3;
+  // Creation time, in Unix seconds.
+  int64 created_at = 4;
+  // Last update time, in Unix seconds.
+  int64 updated_at = 5;
+}
+
+// AddUserRequest creates a user.
+message AddUserRequest {
+  // Display name; must not be empty.
+  string name = 1;
+  // Age in years; must be positive.
+  int32 age = 2;
+}
+
+// AddUserResponse returns the created user.
+message AddUserResponse {
+  // The created user.
+  User user = 1;
+}
+
+// GetUserRequest names a user.
+message GetUserRequest {
+  // The user's identifier.
+  int64 id = 1;
+}
+
+// GetUserResponse returns a user.
+message GetUserResponse {
+  // The user.
+  User user = 1;
+}
+
+// UpdateUserRequest replaces a user's fields.
+message UpdateUserRequest {
+  // The user's identifier.
+  int64 id = 1;
+  // New display name; must not be empty.
+  string name = 2;
+  // New age in years; must be positive.
+  int32 age = 3;
+}
+
+// UpdateUserResponse returns the updated user.
+message UpdateUserResponse {
+  // The updated user.
+  User user = 1;
+}
+
+// DeleteUserRequest names a user to delete.
+message DeleteUserRequest {
+  // The user's identifier.
+  int64 id = 1;
+}
+
+// DeleteUserResponse returns the deleted user.
+message DeleteUserResponse {
+  // The deleted user.
+  User user = 1;
+}
+
+// GService is the example service generated with the project. Rename it and
+// replace its methods with your own.
+service GService {
+  // Ping answers with an empty message, for connectivity checks.
+  rpc Ping(google.protobuf.Empty) returns (google.protobuf.Empty) {}
+  // AddUser creates a user.
+  rpc AddUser(AddUserRequest) returns (AddUserResponse) {}
+  // GetUser returns a user, or NOT_FOUND.
+  rpc GetUser(GetUserRequest) returns (GetUserResponse) {}
+  // UpdateUser replaces a user's fields, or returns NOT_FOUND.
+  rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse) {}
+  // DeleteUser deletes a user and returns it, or returns NOT_FOUND.
+  rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse) {}
+}
