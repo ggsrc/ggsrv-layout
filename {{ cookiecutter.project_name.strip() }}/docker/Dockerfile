@@ -25,16 +25,20 @@ COPY ./api/go/go.mod ./api/go/go.sum ./api/go/
 COPY ./go.work ./go.work.sum* ./
 
 RUN go env -w GOMODCACHE=/go/pkg/mod GOCACHE=/root/.cache/go-build
-RUN --mount=type=cache,target=/go/pkg/mod \
-    --mount=type=secret,id=gitconfig,target=/root/.gitconfig,required=false \
+# Modules go into this builder-stage layer (not a cache mount), so whenever
+# the layer is reused, from a local or an imported cache, the modules come
+# with it. The layer is rebuilt only when go.mod, go.sum or go.work change.
+# The credential is mounted for this step only and is never in a layer.
+RUN --mount=type=secret,id=gitconfig,target=/root/.gitconfig,required=false \
     GOPRIVATE="${GOPRIVATE}" go mod download
 
 COPY . .
 
 RUN mkdir -p /app/bin
 
-RUN --mount=type=cache,target=/go/pkg/mod \
-    --mount=type=cache,target=/root/.cache/go-build \
+# Every module is in the layer above, so the build never needs the network
+# or a credential.
+RUN --mount=type=cache,target=/root/.cache/go-build \
     GOPROXY=off \
     CGO_ENABLED=0 \
     GOOS=linux \

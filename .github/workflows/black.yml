@@ -134,12 +134,12 @@ jobs:
           code=0
           out="$(ENV=test POSTGRES_APPNAME=ci POSTGRES_PORT=not-a-port timeout 30 bin/server 2>&1)" || code=$?
           echo "$out" | tail -n 3
-          if [ "$code" -eq 0 ] || [ "$code" -eq 124 ]; then
-            echo "::error::expected the server to exit with an error (exit $code)"
-            exit 1
-          fi
           if echo "$out" | grep -q '^panic:'; then
             echo "::error::a bad setting panicked instead of returning an error"
+            exit 1
+          fi
+          if [ "$code" -ne 1 ] || ! echo "$out" | grep -q 'POSTGRES_PORT'; then
+            echo "::error::expected exit 1 with an error naming POSTGRES_PORT (exit $code)"
             exit 1
           fi
 
