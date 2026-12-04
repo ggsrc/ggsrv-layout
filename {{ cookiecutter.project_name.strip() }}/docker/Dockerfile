@@ -1,14 +1,20 @@
+# Private Go modules: pass a git config that holds the credential as a
+# BuildKit secret, never as a build argument (arguments and anything written
+# by RUN stay in the image layers):
+#
+#   git config --file /tmp/build.gitconfig \
+#     url."https://x-access-token:${GITHUB_TOKEN}@github.com/my-org/".insteadOf \
+#     https://github.com/my-org/
+#   docker buildx build --secret id=gitconfig,src=/tmp/build.gitconfig \
+#     --build-arg GOPRIVATE=github.com/my-org/* -f docker/Dockerfile .
+#
+# Without the secret the build uses public modules only.
 FROM golang:{{ cookiecutter.go_version }}-alpine AS build
 
 RUN apk add --no-cache git
 
-# This argument should be defined as your personal access tokens, from: https://github.com/settings/tokens
-ARG GITHUB_ACCESS_TOKEN
-
-RUN git config \
-    --global \
-    url."https://${GITHUB_ACCESS_TOKEN}:@github.com".insteadOf \
-    "https://github.com"
+# Module path patterns to fetch directly instead of through the Go proxy.
+ARG GOPRIVATE=""
 
 WORKDIR /src
 RUN mkdir -p /src/api/go
@@ -20,7 +26,8 @@ COPY ./go.work ./go.work.sum* ./
 
 RUN go env -w GOMODCACHE=/go/pkg/mod GOCACHE=/root/.cache/go-build
 RUN --mount=type=cache,target=/go/pkg/mod \
-    go mod download
+    --mount=type=secret,id=gitconfig,target=/root/.gitconfig,required=false \
+    GOPRIVATE="${GOPRIVATE}" go mod download
 
 COPY . .
 
@@ -28,7 +35,7 @@ RUN mkdir -p /app/bin
 
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
-    GIT_TERMINAL_PROMPT=1 \
+    GOPROXY=off \
     CGO_ENABLED=0 \
     GOOS=linux \
     GOARCH=amd64 \
