@@ -164,9 +164,9 @@ Required for local development:
 # Database
 export POSTGRES_HOST=localhost
 export POSTGRES_PORT=5432
-export POSTGRES_USER=postgres
+export POSTGRES_USERNAME=postgres
 export POSTGRES_PASSWORD=my-secret
-export POSTGRES_DBNAME={{ cookiecutter.project_name.strip() }}_db
+export POSTGRES_DBNAME={{ cookiecutter.project_name.strip() }}_test_db
 export POSTGRES_APPNAME={{ cookiecutter.project_name.strip() }}
 
 # Redis

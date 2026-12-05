@@ -421,6 +421,12 @@ Changes that need more than accepting the `cruft update` diff:
 - **CI regenerates the API code.** `check.yml` runs `make proto` before
   building. Once generated `*.pb.go` files are committed, it fails if they
   are not exactly what the protos generate (changed, missing or left over).
+- **PostgreSQL user variable.** `.env.example` and the project README used
+  to document `POSTGRES_USER`, which the service never reads: wpgx takes the
+  user from `POSTGRES_USERNAME` and otherwise falls back to `postgres`.
+  Rename the variable in your `.env` files and deployment config.
+  (`POSTGRES_USER` in `docker-compose.yml` configures the postgres container
+  and stays.)
 
 ### View Template Info
 
