@@ -2,11 +2,11 @@
 # BuildKit secret, never as a build argument (arguments and anything written
 # by RUN stay in the image layers):
 #
-#   git config --file /tmp/build.gitconfig \
-#     url."https://x-access-token:${GITHUB_TOKEN}@github.com/my-org/".insteadOf \
-#     https://github.com/my-org/
-#   docker buildx build --secret id=gitconfig,src=/tmp/build.gitconfig \
-#     --build-arg GOPRIVATE=github.com/my-org/* -f docker/Dockerfile .
+# Use a dedicated, owner-only Git config outside the build context.
+# Restrict access to exported builder caches because they include module source.
+#
+#   docker buildx build --secret "id=gitconfig,src=$HOME/.config/build.gitconfig" \
+#     --build-arg 'GOPRIVATE=github.com/my-org/*' -f docker/Dockerfile .
 #
 # Without the secret the build uses public modules only.
 FROM golang:{{ cookiecutter.go_version }}-alpine AS build

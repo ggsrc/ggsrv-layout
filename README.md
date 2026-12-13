@@ -414,9 +414,11 @@ Changes that need more than accepting the `cruft update` diff:
   `--build-arg GITHUB_ACCESS_TOKEN` (an argument stays in the image
   history). Builds that need private Go modules pass a git config as a
   BuildKit secret instead, and name the private module paths:
-  `docker buildx build --secret id=gitconfig,src=<file> --build-arg GOPRIVATE=github.com/my-org/* ...`
-  (see the comment at the top of the Dockerfile). Builds that use public
-  modules only need no change. BuildKit was already required (the
+  `docker buildx build --secret "id=gitconfig,src=$HOME/.config/build.gitconfig" --build-arg 'GOPRIVATE=github.com/my-org/*' -f docker/Dockerfile .`
+  Keep this dedicated Git config outside the build context and readable only
+  by its owner. Builder layers contain module source, so restrict access to
+  exported build caches accordingly. Builds using only public modules need
+  no changes. BuildKit was already required (the
   Dockerfile uses `RUN --mount`).
 - **CI regenerates the API code.** `check.yml` runs `make proto` before
   building. Once generated `*.pb.go` files are committed, it fails if they
