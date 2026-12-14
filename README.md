@@ -393,6 +393,43 @@ cruft update
 # 5. Ask you to resolve conflicts (if any)
 ```
 
+### Upgrade Notes
+
+Changes that need more than accepting the `cruft update` diff:
+
+- **Proto path in lower_snake_case.** Projects whose name has a hyphen
+  generated `api/proto/my-service/v1/my-service.proto` with Go package
+  `.../api/go/my-service/v1`, which fails the template's own `buf lint`. The
+  template now uses `api/proto/my_service/v1/my_service.proto` and
+  `.../api/go/my_service/v1`. Protobuf package, message, field and RPC names
+  and numbers are unchanged, so the wire format and gRPC method paths are the
+  same; what changes is the file path (the descriptor path registered at
+  init) and the Go import path. If your project still uses the example proto
+  path: move your proto with `git mv`, update `go_package` and any proto
+  `import` lines, delete the old generated `*.pb.go` files (keeping both
+  packages linked into one binary registers the same descriptors twice),
+  run `make proto`, update Go imports, and commit. If you already renamed or
+  replaced the example proto, drop the rename from the cruft diff.
+- **Docker credentials.** `docker/Dockerfile` no longer takes
+  `--build-arg GITHUB_ACCESS_TOKEN` (an argument stays in the image
+  history). Builds that need private Go modules pass a git config as a
+  BuildKit secret instead, and name the private module paths:
+  `docker buildx build --secret "id=gitconfig,src=$HOME/.config/build.gitconfig" --build-arg 'GOPRIVATE=github.com/my-org/*' -f docker/Dockerfile .`
+  Keep this dedicated Git config outside the build context and readable only
+  by its owner. Builder layers contain module source, so restrict access to
+  exported build caches accordingly. Builds using only public modules need
+  no changes. BuildKit was already required (the
+  Dockerfile uses `RUN --mount`).
+- **CI regenerates the API code.** `check.yml` runs `make proto` before
+  building. Once generated `*.pb.go` files are committed, it fails if they
+  are not exactly what the protos generate (changed, missing or left over).
+- **PostgreSQL user variable.** `.env.example` and the project README used
+  to document `POSTGRES_USER`, which the service never reads: wpgx takes the
+  user from `POSTGRES_USERNAME` and otherwise falls back to `postgres`.
+  Rename the variable in your `.env` files and deployment config.
+  (`POSTGRES_USER` in `docker-compose.yml` configures the postgres container
+  and stays.)
+
 ### View Template Info
 
 ```bash

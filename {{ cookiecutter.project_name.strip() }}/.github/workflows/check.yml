@@ -44,6 +44,29 @@ jobs:
       - name: Download dependencies
         run: go mod download
 
+      - name: Install protoc and Go plugins
+        run: bash scripts/install-buf-deps.sh
+
+      # A new project has no generated API code committed yet: generate it so
+      # the build works. Once *.pb.go files are committed, they must be
+      # exactly what the protos generate: regenerate from scratch and fail on
+      # any changed, missing (new proto) or left-over (deleted proto) file.
+      - name: Generate API code and check the committed copy
+        run: |
+          committed="$(git ls-files -- 'api/go/*.pb.go' | wc -l)"
+          git ls-files -z -- 'api/go/*.pb.go' | xargs -0 -r rm -f
+          make proto
+          if [ "$committed" -eq 0 ]; then
+            echo "No generated API code is committed yet; skipping the freshness check."
+            exit 0
+          fi
+          stale="$(git status --porcelain --untracked-files=all -- 'api/go/*.pb.go' api/go/go.mod api/go/go.sum)"
+          if [ -n "$stale" ]; then
+            printf '%s\n' "$stale"
+            echo "::error::Committed generated API code is stale: delete the generated *.pb.go files under api/go, run 'make proto', and commit the result"
+            exit 1
+          fi
+
       - name: Build
         run: make build
 

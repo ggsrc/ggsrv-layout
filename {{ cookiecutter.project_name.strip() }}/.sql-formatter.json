@@ -11,5 +11,10 @@
   "semicolonNewline": false,
   "tabWidth": 2,
   "uppercase": true,
-  "useTabs": false
+  "useTabs": false,
+  "paramTypes": {
+    "named": [
+      "@"
+    ]
+  }
 }

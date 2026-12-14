@@ -1,14 +1,20 @@
+# Private Go modules: pass a git config that holds the credential as a
+# BuildKit secret, never as a build argument (arguments and anything written
+# by RUN stay in the image layers):
+#
+# Use a dedicated, owner-only Git config outside the build context.
+# Restrict access to exported builder caches because they include module source.
+#
+#   docker buildx build --secret "id=gitconfig,src=$HOME/.config/build.gitconfig" \
+#     --build-arg 'GOPRIVATE=github.com/my-org/*' -f docker/Dockerfile .
+#
+# Without the secret the build uses public modules only.
 FROM golang:{{ cookiecutter.go_version }}-alpine AS build
 
 RUN apk add --no-cache git
 
-# This argument should be defined as your personal access tokens, from: https://github.com/settings/tokens
-ARG GITHUB_ACCESS_TOKEN
-
-RUN git config \
-    --global \
-    url."https://${GITHUB_ACCESS_TOKEN}:@github.com".insteadOf \
-    "https://github.com"
+# Module path patterns to fetch directly instead of through the Go proxy.
+ARG GOPRIVATE=""
 
 WORKDIR /src
 RUN mkdir -p /src/api/go
@@ -19,16 +25,21 @@ COPY ./api/go/go.mod ./api/go/go.sum ./api/go/
 COPY ./go.work ./go.work.sum* ./
 
 RUN go env -w GOMODCACHE=/go/pkg/mod GOCACHE=/root/.cache/go-build
-RUN --mount=type=cache,target=/go/pkg/mod \
-    go mod download
+# Modules go into this builder-stage layer (not a cache mount), so whenever
+# the layer is reused, from a local or an imported cache, the modules come
+# with it. The layer is rebuilt only when go.mod, go.sum or go.work change.
+# The credential is mounted for this step only and is never in a layer.
+RUN --mount=type=secret,id=gitconfig,target=/root/.gitconfig,required=false \
+    GOPRIVATE="${GOPRIVATE}" go mod download
 
 COPY . .
 
 RUN mkdir -p /app/bin
 
-RUN --mount=type=cache,target=/go/pkg/mod \
-    --mount=type=cache,target=/root/.cache/go-build \
-    GIT_TERMINAL_PROMPT=1 \
+# Every module is in the layer above, so the build never needs the network
+# or a credential.
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    GOPROXY=off \
     CGO_ENABLED=0 \
     GOOS=linux \
     GOARCH=amd64 \

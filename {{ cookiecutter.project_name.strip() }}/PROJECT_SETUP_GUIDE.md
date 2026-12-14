@@ -177,14 +177,14 @@ ls internal/repos/projects/*.go
 
 #### TODO 3.1: Define Protobuf Messages and Service
 
-**File**: `api/proto/{{ cookiecutter.project_name.strip() }}/v1/{{ cookiecutter.project_name.strip() }}.proto`
+**File**: `api/proto/{{ cookiecutter.project_name.strip().replace('-', '_') }}/v1/{{ cookiecutter.project_name.strip().replace('-', '_') }}.proto`
 
 {% raw %}```protobuf
 syntax = "proto3";
 
 package {{ cookiecutter.project_name.strip().replace("-", "_") }}.v1;
 
-option go_package = "{{ cookiecutter.go_module_path.strip('/') }}/api/go/{{ cookiecutter.project_name.strip() }}/v1;{{ cookiecutter.project_name.strip().replace("-", "_") }}";
+option go_package = "{{ cookiecutter.go_module_path.strip('/') }}/api/go/{{ cookiecutter.project_name.strip().replace('-', '_') }}/v1;{{ cookiecutter.project_name.strip().replace("-", "_") }}";
 
 import "google/protobuf/empty.proto";
 import "google/protobuf/timestamp.proto";
@@ -244,7 +244,7 @@ service GService {
 make proto
 
 # Verify generated files
-ls api/go/{{ cookiecutter.project_name.strip() }}/v1/*.pb.go
+ls api/go/{{ cookiecutter.project_name.strip().replace('-', '_') }}/v1/*.pb.go
 # Should see: *.pb.go, *_grpc.pb.go
 ```
 
@@ -310,7 +310,7 @@ import (
     "google.golang.org/grpc/status"
     "google.golang.org/protobuf/types/known/timestamppb"
 
-    pb "{{ cookiecutter.go_module_path.strip('/') }}/api/go/{{ cookiecutter.project_name.strip() }}/v1"
+    pb "{{ cookiecutter.go_module_path.strip('/') }}/api/go/{{ cookiecutter.project_name.strip().replace('-', '_') }}/v1"
     "{{ cookiecutter.go_module_path.strip('/') }}/internal/repos/projects"
 )
 
@@ -401,7 +401,7 @@ import (
     "github.com/stretchr/testify/assert"
     "google.golang.org/protobuf/types/known/emptypb"
 
-    pb "{{ cookiecutter.go_module_path.strip('/') }}/api/go/{{ cookiecutter.project_name.strip() }}/v1"
+    pb "{{ cookiecutter.go_module_path.strip('/') }}/api/go/{{ cookiecutter.project_name.strip().replace('-', '_') }}/v1"
 )
 
 func (suite *SvcTestSuite) TestAddProject() {
